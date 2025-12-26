@@ -29,6 +29,9 @@ import { useState } from "react";
 import { MoreHorizontal, Plus, Pencil, Trash2 } from "lucide-react";
 import { AssetTypeValues } from "@/lib/schemas";
 import { ErrorModal } from "@/components/ui/error-modal";
+import { ConfirmModal } from "@/components/ui/confirm-modal";
+
+// ... existing imports
 
 interface AssetTypeListProps {
   data: AssetTypeValues[];
@@ -42,10 +45,20 @@ export function AssetTypeList({ data }: AssetTypeListProps) {
   const [errorModalOpen, setErrorModalOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
-  const handleDelete = async (id: number) => {
-    if (!confirm("Are you sure you want to delete this asset type?")) return;
+  // Confirm Modal State
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [deleteId, setDeleteId] = useState<number | null>(null);
 
-    const result = await deleteAssetType(id);
+  const confirmDelete = (id: number) => {
+    setDeleteId(id);
+    setConfirmOpen(true);
+  };
+
+  const handleDelete = async () => {
+    if (!deleteId) return;
+    setConfirmOpen(false); // Close modal immediately
+
+    const result = await deleteAssetType(deleteId);
     if (result.success) {
       toast.success("Asset type deleted");
     } else {
@@ -109,7 +122,7 @@ export function AssetTypeList({ data }: AssetTypeListProps) {
                   <TableCell className="font-medium">{type.name}</TableCell>
                   <TableCell>{type.description}</TableCell>
                   <TableCell>
-                    <ActionsMenu type={type} onEdit={handleEdit} onDelete={handleDelete} />
+                    <ActionsMenu type={type} onEdit={handleEdit} onDelete={confirmDelete} />
                   </TableCell>
                 </TableRow>
               ))
@@ -133,7 +146,7 @@ export function AssetTypeList({ data }: AssetTypeListProps) {
                   {type.description || "No description"}
                 </div>
               </div>
-              <ActionsMenu type={type} onEdit={handleEdit} onDelete={handleDelete} />
+              <ActionsMenu type={type} onEdit={handleEdit} onDelete={confirmDelete} />
             </div>
           ))
         )}
@@ -144,6 +157,16 @@ export function AssetTypeList({ data }: AssetTypeListProps) {
         onClose={() => setErrorModalOpen(false)}
         title="Operation Failed"
         message={errorMessage}
+      />
+      
+      <ConfirmModal
+        isOpen={confirmOpen}
+        onClose={() => setConfirmOpen(false)}
+        onConfirm={handleDelete}
+        title="Delete Asset Type"
+        description="Are you sure you want to delete this asset type? This action cannot be undone."
+        confirmText="Delete"
+        variant="destructive"
       />
     </div>
   );
