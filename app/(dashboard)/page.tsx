@@ -4,8 +4,10 @@ import { StatsGrid } from "@/components/dashboard/stats-grid";
 import { Separator } from "@/components/ui/separator";
 
 export default async function DashboardPage() {
-  const statsResult = await getDashboardStats();
-  const activityResult = await getRecentActivity(5);
+  const [statsResult, activityResult] = await Promise.all([
+    getDashboardStats(),
+    getRecentActivity(5)
+  ]);
 
   const stats = statsResult.success && statsResult.data ? statsResult.data : {
     totalAssets: 0,
