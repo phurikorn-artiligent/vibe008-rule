@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
+import Link from 'next/link';
 
 export default function LoginPage() {
   const [errorMessage, formAction, isPending] = useActionState(
@@ -58,7 +59,7 @@ export default function LoginPage() {
           </form>
         </CardContent>
         <CardFooter className="flex justify-center text-sm text-gray-500">
-           <a href="/forgot-password" className="hover:underline">Forgot password?</a>
+           <Link href="/forgot-password" className="hover:underline">Forgot password?</Link>
         </CardFooter>
       </Card>
     </div>
