@@ -53,15 +53,15 @@ export function AssetForm({ assetTypes }: AssetFormProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [openType, setOpenType] = useState(false);
 
-  const form = useForm({
-    resolver: zodResolver(assetSchema),
+  const form = useForm<AssetValues>({
+    resolver: zodResolver(assetSchema) as any,
     defaultValues: {
       code: "",
       name: "",
       status: "AVAILABLE",
       serialNumber: "",
       price: undefined,
-    } as any,
+    },
   });
 
   async function onSubmit(data: AssetValues) {
@@ -227,7 +227,7 @@ export function AssetForm({ assetTypes }: AssetFormProps) {
               <FormItem>
                 <FormLabel>Price</FormLabel>
                 <FormControl>
-                  <Input type="number" placeholder="0.00" {...field} />
+                  <Input type="number" placeholder="0.00" {...field} value={field.value ?? ''} />
                 </FormControl>
                 <FormMessage />
               </FormItem>

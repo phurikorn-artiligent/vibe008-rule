@@ -1,6 +1,7 @@
 "use server";
 
 import prisma from "@/lib/prisma";
+import { Prisma } from "@prisma/client";
 import { assetSchema, AssetValues } from "@/lib/schemas";
 import { revalidatePath } from "next/cache";
 
@@ -37,5 +38,94 @@ export async function createAsset(data: AssetValues) {
   } catch (error) {
     console.error("Failed to create asset:", error);
     return { success: false, error: "Failed to create asset" };
+  }
+}
+
+export type GetAssetsParams = {
+  page?: number;
+  limit?: number;
+  search?: string;
+  status?: string;
+  typeId?: number;
+};
+
+export async function getAssets({
+  page = 1,
+  limit = 10,
+  search,
+  status,
+  typeId,
+}: GetAssetsParams) {
+  try {
+    const skip = (page - 1) * limit;
+
+    const where: Prisma.AssetWhereInput = {
+      ...(search && {
+        OR: [
+          { name: { contains: search, mode: "insensitive" } },
+          { code: { contains: search, mode: "insensitive" } },
+        ],
+      }),
+      ...(status && { status: status as any }),
+      ...(typeId && { typeId: typeId }),
+    };
+
+    const [data, total] = await prisma.$transaction([
+      prisma.asset.findMany({
+        where,
+        skip,
+        take: limit,
+        include: {
+          type: true,
+        },
+        orderBy: {
+          createdAt: "desc",
+        },
+      }),
+      prisma.asset.count({ where }),
+    ]);
+
+    return {
+      success: true,
+      data,
+      metadata: {
+        total,
+        page,
+        limit,
+        pageCount: Math.ceil(total / limit),
+      },
+    };
+  } catch (error) {
+    console.error("Failed to fetch assets:", error);
+    return { success: false, error: "Failed to fetch assets" };
+  }
+}
+
+export async function getAssetById(id: number) {
+  try {
+    const asset = await prisma.asset.findUnique({
+      where: { id },
+      include: {
+        type: true,
+        transactions: {
+          take: 5,
+          orderBy: {
+            date: "desc",
+          },
+          include: {
+            employee: true
+          }
+        },
+      },
+    });
+
+    if (!asset) {
+      return { success: false, error: "Asset not found" };
+    }
+
+    return { success: true, data: asset };
+  } catch (error) {
+    console.error("Failed to fetch asset:", error);
+    return { success: false, error: "Failed to fetch asset" };
   }
 }
