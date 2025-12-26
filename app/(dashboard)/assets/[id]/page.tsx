@@ -148,7 +148,7 @@ export default async function AssetDetailPage(props: {
                     </div>
                     <p className="text-muted-foreground">
                       {tx.action === "CHECK_OUT"
-                        ? `Assigned to ${tx.employee.firstName} ${tx.employee.lastName}`
+                        ? `Assigned to ${tx.user?.name || "Unknown User"}`
                         : "Returned"}
                     </p>
                     <Separator className="mt-2" />

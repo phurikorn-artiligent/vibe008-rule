@@ -4,9 +4,12 @@ import prisma from "@/lib/prisma";
 
 export async function getEmployees() {
   try {
-    const employees = await prisma.employee.findMany({
+    const employees = await prisma.user.findMany({
+      where: {
+        role: "EMPLOYEE",
+      },
       orderBy: {
-        lastName: "asc",
+        name: "asc",
       },
     });
     return { success: true, data: employees };

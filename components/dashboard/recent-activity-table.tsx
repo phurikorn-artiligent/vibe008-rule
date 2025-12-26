@@ -8,14 +8,14 @@ import {
   } from "@/components/ui/table";
   import { Badge } from "@/components/ui/badge";
   import { format } from "date-fns";
-  import { Asset, Employee, Transaction } from "@prisma/client";
+  import { Asset, User, Transaction } from "@prisma/client";
   import Link from "next/link";
   import { Button } from "@/components/ui/button";
   import { ArrowRight } from "lucide-react";
   
   type TransactionWithDetails = Transaction & {
     asset: Asset;
-    employee: Employee;
+    user: User;
   };
   
   interface RecentActivityTableProps {
@@ -34,7 +34,7 @@ import {
               <TableRow className="hover:bg-transparent border-b border-sidebar-border">
                 <TableHead className="font-semibold text-muted-foreground">Action</TableHead>
                 <TableHead className="font-semibold text-muted-foreground">Asset</TableHead>
-                <TableHead className="font-semibold text-muted-foreground">Employee</TableHead>
+                <TableHead className="font-semibold text-muted-foreground">User</TableHead>
                 <TableHead className="font-semibold text-muted-foreground">Date</TableHead>
               </TableRow>
             </TableHeader>
@@ -66,7 +66,7 @@ import {
                         </Link>
                     </TableCell>
                     <TableCell className="text-muted-foreground">
-                      {tx.employee.firstName} {tx.employee.lastName}
+                      {tx.user?.name || "Unknown"}
                     </TableCell>
                     <TableCell className="text-muted-foreground text-sm">{format(new Date(tx.date), "MMM d, yyyy")}</TableCell>
                   </TableRow>

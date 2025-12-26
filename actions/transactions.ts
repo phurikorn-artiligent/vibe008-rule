@@ -6,7 +6,7 @@ import { z } from "zod";
 
 const assignAssetSchema = z.object({
   assetId: z.number(),
-  employeeId: z.number(),
+  userId: z.string(), // Changed to string
   notes: z.string().optional(),
   date: z.date().default(() => new Date()),
 });
@@ -36,7 +36,7 @@ export async function assignAsset(data: AssignAssetValues) {
         data: {
           action: "CHECK_OUT",
           assetId: validated.assetId,
-          employeeId: validated.employeeId,
+          userId: validated.userId, // use userId
           notes: validated.notes,
           date: validated.date,
         },
@@ -45,6 +45,7 @@ export async function assignAsset(data: AssignAssetValues) {
         where: { id: validated.assetId },
         data: {
           status: "IN_USE",
+          userId: validated.userId, // Update holder
         },
       }),
     ]);
@@ -106,7 +107,7 @@ export async function returnAsset(data: ReturnAssetValues) {
         data: {
           action: "CHECK_IN",
           assetId: validated.assetId,
-          employeeId: lastCheckout.employeeId, // Use the employee who checked it out
+          userId: lastCheckout.userId, // Use the user who checked it out
           notes: validated.notes,
           date: validated.date,
         },
@@ -115,6 +116,7 @@ export async function returnAsset(data: ReturnAssetValues) {
         where: { id: validated.assetId },
         data: {
           status: "AVAILABLE",
+          userId: null, // Clear holder
         },
       }),
     ]);

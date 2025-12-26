@@ -83,7 +83,7 @@ export async function getAssets({
               date: "desc",
             },
             include: {
-              employee: true,
+              user: true,
             },
           },
         },
@@ -122,7 +122,7 @@ export async function getAssetById(id: number) {
             date: "desc",
           },
           include: {
-            employee: true
+            user: true
           }
         },
       },

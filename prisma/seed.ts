@@ -1,50 +1,35 @@
-import { PrismaClient } from '@prisma/client'
+import { PrismaClient, UserRole } from '@prisma/client'
+import bcrypt from 'bcryptjs'
 
 const prisma = new PrismaClient()
 
 async function main() {
-  const employees = [
+  const hashedPassword = await bcrypt.hash('password123', 10);
+
+  const users = [
     {
-      firstName: 'John',
-      lastName: 'Doe',
-      email: 'john.doe@example.com',
-      department: 'Engineering',
+      name: 'Admin User',
+      email: 'admin@example.com',
+      password: hashedPassword,
+      role: UserRole.ADMIN,
     },
     {
-      firstName: 'Jane',
-      lastName: 'Smith',
-      email: 'jane.smith@example.com',
-      department: 'Marketing',
-    },
-    {
-      firstName: 'Alice',
-      lastName: 'Johnson',
-      email: 'alice.johnson@example.com',
-      department: 'HR',
-    },
-    {
-      firstName: 'Bob',
-      lastName: 'Brown',
-      email: 'bob.brown@example.com',
-      department: 'Sales',
-    },
-    {
-      firstName: 'Charlie',
-      lastName: 'Davis',
-      email: 'charlie.davis@example.com',
-      department: 'It',
+      name: 'Employee User',
+      email: 'employee@example.com',
+      password: hashedPassword,
+      role: UserRole.EMPLOYEE,
     },
   ]
 
-  console.log('Seeding employees...')
+  console.log('Seeding users...')
 
-  for (const emp of employees) {
-    const user = await prisma.employee.upsert({
-      where: { email: emp.email },
+  for (const u of users) {
+    const user = await prisma.user.upsert({
+      where: { email: u.email },
       update: {},
-      create: emp,
+      create: u,
     })
-    console.log(`Created employee with id: ${user.id}`)
+    console.log(`Created user with id: ${user.id} and role: ${user.role}`)
   }
 
   console.log('Seeding finished.')

@@ -47,7 +47,7 @@ export async function getRecentActivity(limit = 5) {
       },
       include: {
         asset: true,
-        employee: true,
+        user: true,
       },
     });
 

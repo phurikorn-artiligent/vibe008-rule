@@ -1,6 +1,6 @@
 "use client";
 
-import { Asset, Employee } from "@prisma/client";
+import { Asset, User } from "@prisma/client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -40,7 +40,7 @@ import { assignAsset } from "@/actions/transactions";
 
 const formSchema = z.object({
   assetId: z.number(),
-  employeeId: z.number(),
+  userId: z.string(), // Changed to string
   notes: z.string().optional(),
   date: z.date(),
 });
@@ -49,7 +49,7 @@ type FormValues = z.infer<typeof formSchema>;
 
 interface CheckOutFormProps {
   assets: Asset[];
-  employees: Employee[];
+  employees: User[]; // Renaming prop to keep legacy name or update usage? Keeping employees name but typing as User[] to minimize diff, or better rename prop? Let's just type it correctly.
 }
 
 export function CheckOutForm({ assets, employees }: CheckOutFormProps) {
@@ -151,10 +151,10 @@ export function CheckOutForm({ assets, employees }: CheckOutFormProps) {
 
           <FormField
             control={form.control}
-            name="employeeId"
+            name="userId" // Changed from employeeId
             render={({ field }) => (
               <FormItem className="flex flex-col">
-                <FormLabel>Employee</FormLabel>
+                <FormLabel>Employee (User)</FormLabel>
                 <Popover open={openEmployee} onOpenChange={setOpenEmployee}>
                   <PopoverTrigger asChild>
                     <FormControl>
@@ -168,7 +168,7 @@ export function CheckOutForm({ assets, employees }: CheckOutFormProps) {
                       >
                         {field.value
                           ? employees.find((emp) => emp.id === field.value)
-                              ?.firstName + " " + employees.find((emp) => emp.id === field.value)?.lastName
+                              ?.name
                           : "Select employee"}
                         <ChevronsUpDown className="ml-2 h-4 w-4 opacity-50" />
                       </Button>
@@ -182,10 +182,10 @@ export function CheckOutForm({ assets, employees }: CheckOutFormProps) {
                         <CommandGroup>
                           {employees.map((employee) => (
                             <CommandItem
-                              value={`${employee.firstName} ${employee.lastName}`}
+                              value={employee.name || ""}
                               key={employee.id}
                               onSelect={() => {
-                                form.setValue("employeeId", employee.id);
+                                form.setValue("userId", employee.id); // Set string ID
                                 setOpenEmployee(false);
                               }}
                             >
@@ -197,7 +197,7 @@ export function CheckOutForm({ assets, employees }: CheckOutFormProps) {
                                     : "opacity-0"
                                 )}
                               />
-                              {employee.firstName} {employee.lastName}
+                              {employee.name}
                             </CommandItem>
                           ))}
                         </CommandGroup>
