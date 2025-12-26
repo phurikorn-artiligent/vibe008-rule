@@ -1,4 +1,5 @@
 import { getDashboardStats, getRecentActivity } from "@/actions/dashboard";
+import GradientText from "@/components/ui/gradient-text";
 import { RecentActivityTable } from "@/components/dashboard/recent-activity-table";
 import { StatsGrid } from "@/components/dashboard/stats-grid";
 import { Separator } from "@/components/ui/separator";
@@ -22,7 +23,16 @@ export default async function DashboardPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-3xl font-bold tracking-tight">Dashboard</h2>
+        <div className="flex items-center gap-2 mb-2">
+            <GradientText 
+                colors={["#2563EB", "#3b82f6", "#60a5fa", "#2563EB"]}
+                animationSpeed={6}
+                showBorder={false}
+                className="text-3xl font-bold tracking-tight px-0"
+            >
+                Dashboard
+            </GradientText>
+        </div>
         <p className="text-muted-foreground">
           Overview of your asset inventory and operations.
         </p>
