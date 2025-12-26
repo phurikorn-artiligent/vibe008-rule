@@ -9,3 +9,15 @@ export const assetTypeSchema = z.object({
 });
 
 export type AssetTypeValues = z.infer<typeof assetTypeSchema>;
+
+export const assetSchema = z.object({
+  code: z.string().min(1, "Asset Code is required"),
+  name: z.string().min(1, "Name is required"),
+  typeId: z.number(),
+  serialNumber: z.string().optional(),
+  status: z.enum(["AVAILABLE", "IN_USE", "MAINTENANCE", "RETIRED"]).default("AVAILABLE"),
+  purchaseDate: z.date().optional(),
+  price: z.coerce.number().optional(),
+});
+
+export type AssetValues = z.infer<typeof assetSchema>;
