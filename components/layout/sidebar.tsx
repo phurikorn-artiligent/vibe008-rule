@@ -42,8 +42,17 @@ const operationsRoutes = [
   },
 ];
 
-export function Sidebar({ className }: { className?: string }) {
+export function Sidebar({ className, role }: { className?: string, role?: string }) {
   const pathname = usePathname();
+
+  // Define routes locally or inside component to filter
+  const filteredRoutes = routes.filter(route => {
+    // Admin sees everything
+    if (role === 'ADMIN') return true;
+    // Employee sees standard routes but NOT Settings
+    if (route.label === 'Settings') return false;
+    return true;
+  });
 
   return (
     <div className={cn("space-y-4 py-4 flex flex-col h-full bg-slate-100/50 dark:bg-[#111827]/50 border-r border-slate-200 dark:border-slate-800 backdrop-blur-xl", className)}>
@@ -60,7 +69,7 @@ export function Sidebar({ className }: { className?: string }) {
           </h1>
         </Link>
         <div className="space-y-1">
-          {routes.map((route) => (
+          {filteredRoutes.map((route) => (
             <Link
               key={route.href}
               href={route.href}
@@ -102,6 +111,7 @@ export function Sidebar({ className }: { className?: string }) {
          {/* Footer or extra info */}
          <div className="p-3 bg-slate-200/50 dark:bg-slate-800/50 rounded-lg text-xs text-center text-muted-foreground">
             v0.1.0 • Pro Max
+            {role && <div className="mt-1 font-bold text-xs">{role}</div>}
          </div>
       </div>
     </div>

@@ -4,10 +4,14 @@ import prisma from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
 import { assetSchema, AssetValues } from "@/lib/schemas";
 import { revalidatePath } from "next/cache";
+import { requireAdmin } from "@/lib/auth-check";
 
 export async function createAsset(data: AssetValues) {
   try {
     const validated = assetSchema.parse(data);
+
+    // Verify Admin Access
+    await requireAdmin();
 
     // Check for unique code
     const existing = await prisma.asset.findUnique({

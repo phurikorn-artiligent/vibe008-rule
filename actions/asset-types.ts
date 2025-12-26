@@ -3,6 +3,7 @@
 import prisma from "@/lib/prisma";
 import { assetTypeSchema, AssetTypeValues } from "@/lib/schemas";
 import { revalidatePath } from "next/cache";
+import { requireAdmin } from "@/lib/auth-check";
 
 export async function getAssetTypes() {
   try {
@@ -21,6 +22,8 @@ export async function getAssetTypes() {
 export async function createAssetType(data: AssetTypeValues) {
   try {
     const validated = assetTypeSchema.parse(data);
+
+    await requireAdmin();
 
     const existing = await prisma.assetType.findUnique({
       where: { name: validated.name },
@@ -48,6 +51,8 @@ export async function createAssetType(data: AssetTypeValues) {
 export async function updateAssetType(id: number, data: AssetTypeValues) {
   try {
     const validated = assetTypeSchema.parse(data);
+
+    await requireAdmin();
 
     const existing = await prisma.assetType.findFirst({
       where: {
@@ -80,6 +85,8 @@ export async function updateAssetType(id: number, data: AssetTypeValues) {
 
 export async function deleteAssetType(id: number) {
   try {
+    await requireAdmin();
+
     // Check for existing assets
     const assetsCount = await prisma.asset.count({
       where: { typeId: id },
