@@ -3,7 +3,47 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, Package, Settings, Wrench } from "lucide-react";
+import { LayoutDashboard, Package, Settings, Wrench, ArrowUpRight, ArrowDownLeft } from "lucide-react";
+// ... imports
+
+// ... inside component return
+        <div className="space-y-1">
+          {routes.map((route) => (
+            <Link
+              key={route.href}
+              href={route.href}
+              className={cn(
+                "text-sm group flex p-3 w-full justify-start font-medium cursor-pointer hover:text-primary hover:bg-primary/10 rounded-lg transition duration-200",
+                pathname === route.href ? "text-primary bg-primary/10" : "text-muted-foreground"
+              )}
+            >
+              <div className="flex items-center flex-1">
+                <route.icon className={cn("h-5 w-5 mr-3", route.color)} />
+                {route.label}
+              </div>
+            </Link>
+          ))}
+        </div>
+        <div className="mt-6 mb-2 px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+            Operations
+        </div>
+        <div className="space-y-1">
+            {operationsRoutes.map((route) => (
+            <Link
+                key={route.href}
+                href={route.href}
+                className={cn(
+                "text-sm group flex p-3 w-full justify-start font-medium cursor-pointer hover:text-primary hover:bg-primary/10 rounded-lg transition duration-200",
+                pathname === route.href ? "text-primary bg-primary/10" : "text-muted-foreground"
+                )}
+            >
+                <div className="flex items-center flex-1">
+                <route.icon className={cn("h-5 w-5 mr-3", route.color)} />
+                {route.label}
+                </div>
+            </Link>
+            ))}
+        </div>
 import GradientText from "@/components/ui/gradient-text";
 
 const routes = [
@@ -24,6 +64,21 @@ const routes = [
     icon: Settings,
     href: "/settings/asset-types",
     color: "text-pink-700",
+  },
+];
+
+const operationsRoutes = [
+  {
+    label: "Check Out",
+    icon: ArrowUpRight,
+    href: "/operations/check-out",
+    color: "text-orange-500",
+  },
+  {
+    label: "Check In",
+    icon: ArrowDownLeft,
+    href: "/operations/check-in",
+    color: "text-green-500",
   },
 ];
 

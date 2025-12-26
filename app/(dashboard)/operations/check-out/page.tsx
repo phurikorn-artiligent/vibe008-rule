@@ -2,6 +2,7 @@ import { getEmployees } from "@/actions/employees";
 import { getAssets } from "@/actions/assets";
 import { CheckOutForm } from "@/components/transactions/check-out-form";
 import { Separator } from "@/components/ui/separator";
+import GradientText from "@/components/ui/gradient-text";
 
 export default async function CheckOutPage() {
   // Fetch available assets only
@@ -11,16 +12,27 @@ export default async function CheckOutPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-medium">Check-out Asset</h3>
-        <p className="text-sm text-muted-foreground">
+        <div className="flex items-center gap-2 mb-2">
+            <GradientText 
+                colors={["#f97316", "#ef4444", "#f97316"]} 
+                animationSpeed={6}
+                showBorder={false}
+                className="text-2xl font-bold tracking-tight px-0"
+            >
+                Check-out Asset
+            </GradientText>
+        </div>
+        <p className="text-muted-foreground">
           Assign an asset to an employee.
         </p>
       </div>
       <Separator />
-      <CheckOutForm 
-        assets={assets || []} 
-        employees={employees || []} 
-      />
+      <div className="glass p-6 rounded-xl border border-white/20">
+        <CheckOutForm 
+            assets={assets || []} 
+            employees={employees || []} 
+        />
+      </div>
     </div>
   );
 }
