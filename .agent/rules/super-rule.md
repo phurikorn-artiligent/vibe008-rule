@@ -229,18 +229,4 @@ Checklist:
 - User Story verification ยังไม่ครบ
 ผ่านครบทุก Rule → ALLOW COMMIT
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+ห้าม open broswer เด็ดขาด
