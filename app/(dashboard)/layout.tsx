@@ -9,7 +9,7 @@ export default function DashboardLayout({
       <aside className="w-full md:w-64 bg-slate-100 p-6 hidden md:block border-r">
         <h1 className="text-xl font-bold mb-6">Asset Manager</h1>
         <nav className="space-y-2">
-          <a href="/dashboard" className="block p-2 hover:bg-slate-200 rounded">
+          <a href="/" className="block p-2 hover:bg-slate-200 rounded">
             Dashboard
           </a>
           <a
