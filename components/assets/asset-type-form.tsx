@@ -16,6 +16,7 @@ import { assetTypeSchema, AssetTypeValues } from "@/lib/schemas";
 import { createAssetType, updateAssetType } from "@/actions/asset-types";
 import { toast } from "sonner";
 import { useState } from "react";
+import { ErrorModal } from "@/components/ui/error-modal";
 
 interface AssetTypeFormProps {
   initialData?: AssetTypeValues;
@@ -24,6 +25,8 @@ interface AssetTypeFormProps {
 
 export function AssetTypeForm({ initialData, onSuccess }: AssetTypeFormProps) {
   const [isLoading, setIsLoading] = useState(false);
+  const [errorModalOpen, setErrorModalOpen] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
 
   const form = useForm<AssetTypeValues>({
     resolver: zodResolver(assetTypeSchema),
@@ -49,50 +52,61 @@ export function AssetTypeForm({ initialData, onSuccess }: AssetTypeFormProps) {
         );
         onSuccess();
       } else {
-        toast.error(result.error);
+        setErrorMessage(result.error || "Operation failed");
+        setErrorModalOpen(true);
       }
     } catch {
-      toast.error("Something went wrong");
+        setErrorMessage("Something went wrong");
+        setErrorModalOpen(true);
     } finally {
       setIsLoading(false);
     }
   }
 
   return (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-        <FormField
-          control={form.control}
-          name="name"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Name</FormLabel>
-              <FormControl>
-                <Input placeholder="e.g. Laptop" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="description"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Description</FormLabel>
-              <FormControl>
-                <Input placeholder="Optional description" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <div className="flex justify-end space-x-2">
-          <Button type="submit" disabled={isLoading}>
-            {isLoading ? "Saving..." : "Save"}
-          </Button>
-        </div>
-      </form>
-    </Form>
+    <>
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <FormField
+            control={form.control}
+            name="name"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Name</FormLabel>
+                <FormControl>
+                  <Input placeholder="e.g. Laptop" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="description"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Description</FormLabel>
+                <FormControl>
+                  <Input placeholder="Optional description" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <div className="flex justify-end space-x-2">
+            <Button type="submit" disabled={isLoading}>
+              {isLoading ? "Saving..." : "Save"}
+            </Button>
+          </div>
+        </form>
+      </Form>
+      
+      <ErrorModal 
+        isOpen={errorModalOpen} 
+        onClose={() => setErrorModalOpen(false)} 
+        message={errorMessage}
+        title="Form Error"
+      />
+    </>
   );
 }

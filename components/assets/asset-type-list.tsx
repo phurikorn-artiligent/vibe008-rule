@@ -28,6 +28,7 @@ import { toast } from "sonner";
 import { useState } from "react";
 import { MoreHorizontal, Plus, Pencil, Trash2 } from "lucide-react";
 import { AssetTypeValues } from "@/lib/schemas";
+import { ErrorModal } from "@/components/ui/error-modal";
 
 interface AssetTypeListProps {
   data: AssetTypeValues[];
@@ -37,6 +38,10 @@ export function AssetTypeList({ data }: AssetTypeListProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [editingType, setEditingType] = useState<AssetTypeValues | null>(null);
 
+  // Error Modal State
+  const [errorModalOpen, setErrorModalOpen] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+
   const handleDelete = async (id: number) => {
     if (!confirm("Are you sure you want to delete this asset type?")) return;
 
@@ -44,7 +49,8 @@ export function AssetTypeList({ data }: AssetTypeListProps) {
     if (result.success) {
       toast.success("Asset type deleted");
     } else {
-      toast.error(result.error);
+      setErrorMessage(result.error || "Failed to delete asset type");
+      setErrorModalOpen(true);
     }
   };
 
@@ -132,6 +138,13 @@ export function AssetTypeList({ data }: AssetTypeListProps) {
           ))
         )}
       </div>
+
+      <ErrorModal
+        isOpen={errorModalOpen}
+        onClose={() => setErrorModalOpen(false)}
+        title="Operation Failed"
+        message={errorMessage}
+      />
     </div>
   );
 }

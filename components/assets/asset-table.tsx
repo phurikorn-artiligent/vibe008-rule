@@ -26,7 +26,10 @@ import {
 } from "@/components/ui/pagination";
 
 interface AssetTableProps {
-  data: (Asset & { type: AssetType })[];
+  data: (Asset & { 
+      type: AssetType;
+      transactions?: any[]; // Using any[] to avoid complex nested type errors for now, but in prod should be specific
+  })[];
   metadata: {
     total: number;
     page: number;
@@ -69,6 +72,7 @@ export function AssetTable({ data, metadata }: AssetTableProps) {
               <TableHead>Name</TableHead>
               <TableHead>Type</TableHead>
               <TableHead>Status</TableHead>
+              <TableHead>Holder</TableHead>
               <TableHead>Price</TableHead>
               <TableHead>Purchase Date</TableHead>
               <TableHead className="text-right">Actions</TableHead>
@@ -77,7 +81,7 @@ export function AssetTable({ data, metadata }: AssetTableProps) {
           <TableBody>
             {data.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7} className="h-24 text-center">
+                <TableCell colSpan={8} className="h-24 text-center">
                   No assets found.
                 </TableCell>
               </TableRow>
@@ -94,6 +98,17 @@ export function AssetTable({ data, metadata }: AssetTableProps) {
                     >
                       {asset.status.replace("_", " ")}
                     </Badge>
+                  </TableCell>
+                  <TableCell>
+                    {asset.status === "IN_USE" && asset.transactions && asset.transactions[0]?.employee ? (
+                      <div className="flex items-center gap-2">
+                        <span className="font-medium text-sm">
+                            {asset.transactions[0].employee.firstName} {asset.transactions[0].employee.lastName}
+                        </span>
+                      </div>
+                    ) : (
+                      <span className="text-muted-foreground text-xs">-</span>
+                    )}
                   </TableCell>
                   <TableCell>
                     {asset.price
