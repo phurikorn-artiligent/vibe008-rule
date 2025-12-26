@@ -50,15 +50,15 @@ export function AssetTable({ data, metadata }: AssetTableProps) {
   const getStatusColor = (status: string) => {
     switch (status) {
       case "AVAILABLE":
-        return "bg-green-500/10 text-green-500 hover:bg-green-500/20";
+        return "badge-soft badge-soft-success";
       case "IN_USE":
-        return "bg-blue-500/10 text-blue-500 hover:bg-blue-500/20";
+        return "badge-soft badge-soft-info";
       case "MAINTENANCE":
-        return "bg-yellow-500/10 text-yellow-500 hover:bg-yellow-500/20";
+        return "badge-soft badge-soft-warning";
       case "RETIRED":
-        return "bg-red-500/10 text-red-500 hover:bg-red-500/20";
+        return "badge-soft badge-soft-danger";
       default:
-        return "bg-gray-500/10 text-gray-500";
+        return "badge-soft badge-soft-neutral";
     }
   };
 

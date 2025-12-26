@@ -180,4 +180,33 @@
   .glass-hover {
     @apply hover:bg-white/90 dark:hover:bg-black/60 transition-all duration-300;
   }
+
+  .hover-lift {
+    @apply transition-all duration-300 hover:-translate-y-1 hover:shadow-lg;
+  }
+
+  /* Soft Badge Styles */
+  .badge-soft {
+    @apply border-transparent px-2.5 py-0.5 text-xs text-nowrap font-semibold transition-colors focus:outline-hidden focus:ring-2 focus:ring-ring focus:ring-offset-2;
+  }
+
+  .badge-soft-success {
+    @apply bg-emerald-500/15 text-emerald-700 dark:bg-emerald-500/25 dark:text-emerald-400 hover:bg-emerald-500/25;
+  }
+
+  .badge-soft-warning {
+    @apply bg-amber-500/15 text-amber-700 dark:bg-amber-500/25 dark:text-amber-400 hover:bg-amber-500/25;
+  }
+
+  .badge-soft-danger {
+    @apply bg-rose-500/15 text-rose-700 dark:bg-rose-500/25 dark:text-rose-400 hover:bg-rose-500/25;
+  }
+
+  .badge-soft-info {
+    @apply bg-sky-500/15 text-sky-700 dark:bg-sky-500/25 dark:text-sky-400 hover:bg-sky-500/25;
+  }
+
+  .badge-soft-neutral {
+    @apply bg-slate-500/15 text-slate-700 dark:bg-slate-500/25 dark:text-slate-400 hover:bg-slate-500/25;
+  }
 }

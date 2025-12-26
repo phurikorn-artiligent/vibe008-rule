@@ -34,10 +34,10 @@ export function StatsGrid({ stats }: StatsGridProps) {
       </Card>
       
       <Link href="/assets">
-        <Card className="hover:bg-muted/50 transition-colors cursor-pointer h-full">
+        <Card className="hover-lift glass hover:bg-white/80 dark:hover:bg-black/60 cursor-pointer h-full border-l-4 border-l-primary">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Assets</CardTitle>
-            <Box className="h-4 w-4 text-muted-foreground" />
+            <Box className="h-4 w-4 text-primary" />
             </CardHeader>
             <CardContent>
             <div className="text-2xl font-bold">{stats.totalAssets}</div>
@@ -49,10 +49,10 @@ export function StatsGrid({ stats }: StatsGridProps) {
       </Link>
 
       <Link href="/assets?status=IN_USE">
-        <Card className="hover:bg-muted/50 transition-colors cursor-pointer h-full">
+        <Card className="hover-lift glass hover:bg-white/80 dark:hover:bg-black/60 cursor-pointer h-full border-l-4 border-l-sky-500">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">In Use</CardTitle>
-            <Activity className="h-4 w-4 text-muted-foreground" />
+            <Activity className="h-4 w-4 text-sky-500" />
             </CardHeader>
             <CardContent>
             <div className="text-2xl font-bold">{stats.inUseCount}</div>
@@ -64,10 +64,10 @@ export function StatsGrid({ stats }: StatsGridProps) {
       </Link>
 
       <Link href="/assets?status=AVAILABLE">
-        <Card className="hover:bg-muted/50 transition-colors cursor-pointer h-full">
+        <Card className="hover-lift glass hover:bg-white/80 dark:hover:bg-black/60 cursor-pointer h-full border-l-4 border-l-emerald-500">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Available</CardTitle>
-            <CheckCircle className="h-4 w-4 text-muted-foreground" />
+            <CheckCircle className="h-4 w-4 text-emerald-500" />
             </CardHeader>
             <CardContent>
             <div className="text-2xl font-bold">{stats.availableCount}</div>
@@ -79,7 +79,7 @@ export function StatsGrid({ stats }: StatsGridProps) {
       </Link>
 
       <Link href="/assets?status=MAINTENANCE">
-        <Card className="hover:bg-muted/50 transition-colors cursor-pointer h-full">
+        <Card className="hover-lift glass hover:bg-white/80 dark:hover:bg-black/60 cursor-pointer h-full border-l-4 border-l-amber-500">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Maintenance</CardTitle>
             <Clock className="h-4 w-4 text-muted-foreground" />
