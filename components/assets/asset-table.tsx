@@ -2,9 +2,10 @@
 
 import { Asset, AssetType } from "@prisma/client";
 import { format } from "date-fns";
-import { Edit, Eye, Trash2 } from "lucide-react";
+import { Edit, Eye, Trash2, ArrowUpRight, ArrowDownLeft } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -25,10 +26,12 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 
+import { selfCheckOut, selfCheckIn } from "@/actions/self-service";
+
 interface AssetTableProps {
   data: (Asset & { 
       type: AssetType;
-      transactions?: any[]; // Using any[] to avoid complex nested type errors for now, but in prod should be specific
+      transactions?: any[]; 
   })[];
   metadata: {
     total: number;
@@ -36,15 +39,37 @@ interface AssetTableProps {
     limit: number;
     pageCount: number;
   };
+  role?: string;
+  userId?: string;
 }
 
-export function AssetTable({ data, metadata }: AssetTableProps) {
+export function AssetTable({ data, metadata, role, userId }: AssetTableProps) {
   const router = useRouter();
 
   const handlePageChange = (page: number) => {
     const params = new URLSearchParams(window.location.search);
     params.set("page", page.toString());
     router.push(`?${params.toString()}`);
+  };
+
+  const handleCheckOut = async (assetId: number) => {
+    const result = await selfCheckOut(assetId);
+    if (result.success) {
+      toast.success("Asset checked out successfully");
+      router.refresh();
+    } else {
+      toast.error(result.error);
+    }
+  };
+
+  const handleCheckIn = async (assetId: number) => {
+    const result = await selfCheckIn(assetId);
+    if (result.success) {
+        toast.success("Asset returned successfully");
+        router.refresh();
+    } else {
+        toast.error(result.error);
+    }
   };
 
   const getStatusColor = (status: string) => {
@@ -100,10 +125,11 @@ export function AssetTable({ data, metadata }: AssetTableProps) {
                     </Badge>
                   </TableCell>
                   <TableCell>
-                    {asset.status === "IN_USE" && asset.transactions && asset.transactions[0]?.employee ? (
+                     {/* Updated accessor to check for user relation instead of employee */}
+                    {asset.status === "IN_USE" && asset.transactions && asset.transactions[0]?.user ? (
                       <div className="flex items-center gap-2">
                         <span className="font-medium text-sm">
-                            {asset.transactions[0].employee.firstName} {asset.transactions[0].employee.lastName}
+                            {asset.transactions[0].user.name || asset.transactions[0].user.email}
                         </span>
                       </div>
                     ) : (
@@ -115,6 +141,7 @@ export function AssetTable({ data, metadata }: AssetTableProps) {
                       ? new Intl.NumberFormat("en-US", {
                           style: "currency",
                           currency: "USD",
+                          currencyDisplay: "narrowSymbol", // Avoid "US$" prefix if preferred, standard is symbol
                         }).format(Number(asset.price))
                       : "-"}
                   </TableCell>
@@ -135,17 +162,53 @@ export function AssetTable({ data, metadata }: AssetTableProps) {
                           <Eye className="h-4 w-4" />
                         </Link>
                       </Button>
-                      <Button variant="ghost" size="icon" title="Edit">
-                        <Edit className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="text-red-500 hover:text-red-600"
-                        title="Delete"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
+
+                      {/* Admin Actions */}
+                      {role === 'ADMIN' && (
+                        <>
+                          <Button variant="ghost" size="icon" title="Edit">
+                            <Edit className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="text-red-500 hover:text-red-600"
+                            title="Delete"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </>
+                      )}
+
+                      {/* Employee Self-Service Actions */}
+                      {role !== 'ADMIN' && (
+                        <>
+                           {asset.status === 'AVAILABLE' && (
+                                <Button 
+                                    variant="outline" 
+                                    size="sm" 
+                                    onClick={() => handleCheckOut(asset.id)}
+                                    className="h-8 border-dashed"
+                                >
+                                    <ArrowUpRight className="mr-1 h-3 w-3" />
+                                    Check Out
+                                </Button>
+                           )}
+                           {asset.status === 'IN_USE' && 
+                            asset.transactions && 
+                            asset.transactions[0]?.userId === userId && (
+                                <Button 
+                                    variant="outline" 
+                                    size="sm" 
+                                    onClick={() => handleCheckIn(asset.id)}
+                                    className="h-8 border-dashed text-green-600 hover:text-green-700 hover:bg-green-50"
+                                >
+                                    <ArrowDownLeft className="mr-1 h-3 w-3" />
+                                    Return
+                                </Button>
+                           )}
+                        </>
+                      )}
                     </div>
                   </TableCell>
                 </TableRow>
@@ -170,8 +233,7 @@ export function AssetTable({ data, metadata }: AssetTableProps) {
                 }
               />
             </PaginationItem>
-             {/* Simple pagination: show current, prev, next. 
-                 For robust pagination we'd generate page numbers dynamically. */}
+            
             <PaginationItem>
                <span className="text-sm text-muted-foreground px-4">
                  Page {metadata.page} of {metadata.pageCount}

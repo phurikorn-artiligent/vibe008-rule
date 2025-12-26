@@ -18,11 +18,17 @@ const searchParamsSchema = z.object({
   typeId: z.coerce.number().optional(),
 });
 
+import { auth } from "@/auth";
+
 export default async function AssetsPage(props: {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const searchParams = await props.searchParams;
   const parsedParams = searchParamsSchema.parse(searchParams);
+
+  const session = await auth();
+  const role = session?.user?.role;
+  const userId = session?.user?.id;
 
   const { data: assets, metadata } = await getAssets(parsedParams);
   const { data: assetTypes } = await getAssetTypes();
@@ -36,12 +42,14 @@ export default async function AssetsPage(props: {
             Manage and track all fixed assets in the system.
           </p>
         </div>
-        <Button asChild>
-          <Link href="/assets/new">
-            <Plus className="mr-2 h-4 w-4" />
-            Register New Asset
-          </Link>
-        </Button>
+        {role === 'ADMIN' && (
+            <Button asChild>
+            <Link href="/assets/new">
+                <Plus className="mr-2 h-4 w-4" />
+                Register New Asset
+            </Link>
+            </Button>
+        )}
       </div>
 
       <div className="bg-card border rounded-lg p-6 shadow-sm">
@@ -49,7 +57,9 @@ export default async function AssetsPage(props: {
            <AssetFilters assetTypes={assetTypes || []} />
            <AssetTable 
              data={assets || []} 
-             metadata={metadata || { total: 0, page: 1, limit: 10, pageCount: 0 }} 
+             metadata={metadata || { total: 0, page: 1, limit: 10, pageCount: 0 }}
+             role={role}
+             userId={userId}
            />
         </Suspense>
       </div>
