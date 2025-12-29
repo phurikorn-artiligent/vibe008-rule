@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { LayoutDashboard, Package, Settings, ArrowUpRight, ArrowDownLeft, LogOut } from "lucide-react";
-import GradientText from "@/components/ui/gradient-text";
 import { Button } from "@/components/ui/button";
 import { signOut } from 'next-auth/react';
 
@@ -137,7 +136,7 @@ export function Sidebar({ className, role, userName, userEmail }: { className?: 
          <Button 
            variant="outline" 
            className="w-full justify-start" 
-           onClick={handleLogout}
+           onClick={() => signOut({ callbackUrl: '/login' })}
          >
            <LogOut className="h-4 w-4 mr-2" />
            Logout
