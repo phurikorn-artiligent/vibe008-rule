@@ -48,7 +48,14 @@ export async function selfCheckOut(assetId: number) {
       });
     });
 
-    revalidatePath("/assets");
+    try {
+      revalidatePath("/assets");
+    } catch (error) {
+      // Ignore revalidate error in test scripts/standalone mode
+      if (!process.env.TEST_USER_ID) {
+        console.error("Revalidate failed:", error);
+      }
+    }
     return { success: true };
   } catch (error) {
     console.error("Self check-out failed:", error);
@@ -105,7 +112,13 @@ export async function selfCheckIn(assetId: number) {
       });
     });
 
-    revalidatePath("/assets");
+    try {
+      revalidatePath("/assets");
+    } catch (error) {
+      if (!process.env.TEST_USER_ID) {
+        console.error("Revalidate failed:", error);
+      }
+    }
     return { success: true };
 
   } catch (error) {
