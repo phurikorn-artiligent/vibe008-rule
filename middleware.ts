@@ -6,22 +6,19 @@ export default withAuth(
     const token = req.nextauth.token
     const isAuth = !!token
     const isLoginPage = req.nextUrl.pathname.startsWith('/login')
-    const isDashboard = req.nextUrl.pathname.startsWith('/dashboard')
+    const isRoot = req.nextUrl.pathname === '/'
 
-    // If logged in and on login page, redirect based on role
+    // If logged in and on login page, redirect
     if (isAuth && isLoginPage) {
       if (token.role === 'EMPLOYEE') {
-        return NextResponse.redirect(new URL('/dashboard/assets', req.url))
+        return NextResponse.redirect(new URL('/my-assets', req.url))
       }
       return NextResponse.redirect(new URL('/', req.url))
     }
 
-    // Role-based protection for Employee accessing (root) Dashboard
-    if (isDashboard && token?.role === 'EMPLOYEE') {
-      // Allow access to /dashboard/assets and /dashboard/my-assets
-      if (req.nextUrl.pathname === '/') {
-        return NextResponse.redirect(new URL('/dashboard/assets', req.url))
-      }
+    // Role-based protection: Redirect Employee from Root (Dashboard) to My Assets
+    if (isAuth && isRoot && token.role === 'EMPLOYEE') {
+      return NextResponse.redirect(new URL('/my-assets', req.url))
     }
   },
   {
@@ -30,6 +27,8 @@ export default withAuth(
         if (req.nextUrl.pathname.startsWith('/login')) {
           return true;
         }
+        // Public routes are handled by matcher exclusion. 
+        // If matched here, it requires auth.
         return !!token;
       },
     },
@@ -37,5 +36,12 @@ export default withAuth(
 )
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/login"],
+  matcher: [
+    "/",
+    "/assets/:path*",
+    "/my-assets/:path*",
+    "/operations/:path*",
+    "/settings/:path*",
+    "/login"
+  ],
 }
