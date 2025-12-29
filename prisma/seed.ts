@@ -26,7 +26,7 @@ async function main() {
   for (const u of users) {
     const user = await prisma.user.upsert({
       where: { email: u.email },
-      update: {},
+      update: { password: u.password, role: u.role },
       create: u,
     })
     console.log(`Created user with id: ${user.id} and role: ${user.role}`)

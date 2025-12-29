@@ -55,13 +55,10 @@ export function Sidebar({ className, role }: { className?: string, role?: string
     // Admin sees everything
     if (role === 'ADMIN') return true;
     
-    // Employee restrictions
+    // Employee restrictions (Story 4.4 AC-1: Menu limited to My Assets, Asset List)
     if (route.label === "Settings") return false;
-    // Dashboard logic: Story says Admin -> Dashboard, Employee -> Asset List / My Assets.
-    // Usually Dashboard is fine for everyone if it shows relevant info, but AC 4.1 says "Admin -> Dashboard, Employee -> Asset List"
-    // However, hiding Dashboard might break the "/" route. Let's keep Dashboard visible but strictly AC 1 says "Menu limited: My Assets, Asset List".
-    // Let's assume Dashboard is allowed or handles redirection. But strict AC 4.4 says "Limited: My Assets, Asset List".
-    // I will KEEP Dashboard for now as it's the home, but checking strict compliance later.
+    if (route.label === "Dashboard") return false; // Hide Dashboard from Employee
+    
     return true;
   });
 

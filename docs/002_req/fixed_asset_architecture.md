@@ -13,7 +13,7 @@
 -   **bcryptjs:** สำหรับ Hash Password ก่อนบันทึกลงฐานข้อมูล
 -   **bcryptjs:** สำหรับ Hash Password ก่อนบันทึกลงฐานข้อมูล
 -   **zod:** สำหรับ Validate Login Form และ Change Password Form
--   **Resend:** Email Service สำหรับส่งแจ้งเตือน
+-   **Nodemailer:** Email Service สำหรับส่งแจ้งเตือน
 -   **Firebase Cloud Messaging:** สำหรับ Web Push Notifications
 -   **node-cron / Vercel Cron:** สำหรับตั้งเวลาตรวจสอบ Notification Daily Job
 
