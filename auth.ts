@@ -1,11 +1,9 @@
 import NextAuth from 'next-auth';
 import Credentials from 'next-auth/providers/credentials';
 import { authConfig } from './auth.config';
-import { PrismaClient } from '@prisma/client';
+import prisma from '@/lib/prisma'; // Use singleton (Default Import)
 import bcrypt from 'bcryptjs';
 import { LoginSchema } from './app/lib/auth-definitions';
-
-const prisma = new PrismaClient();
 
 async function getUser(email: string) {
   try {
