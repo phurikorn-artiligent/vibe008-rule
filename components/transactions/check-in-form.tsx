@@ -113,9 +113,11 @@ export function CheckInForm({ assets }: CheckInFormProps) {
                         {field.value
                           ? (() => {
                               const asset = assets.find((a) => a.id === field.value);
-                              return asset 
-                                ? `${asset.code} - ${asset.name}${asset.transactions?.[0]?.user ? ` (Held by: ${asset.transactions[0].user.name || asset.transactions[0].user.email})` : ''}`
-                                : "Select asset";
+                              if (!asset) return "Select asset";
+                              
+                              const holder = asset.transactions?.[0]?.user;
+                              const holderInfo = holder && holder.name ? ` (Held by: ${holder.name})` : (holder && holder.email ? ` (Held by: ${holder.email})` : '');
+                              return `${asset.code} - ${asset.name}${holderInfo}`;
                             })()
                           : "Select asset"}
                         <ChevronsUpDown className="ml-2 h-4 w-4 opacity-50" />
@@ -130,8 +132,9 @@ export function CheckInForm({ assets }: CheckInFormProps) {
                         <CommandGroup>
                           {assets.map((asset) => {
                              const holder = asset.transactions?.[0]?.user;
-                             const holderName = holder ? (holder.name || holder.email) : '';
-                             const searchString = `${asset.code} ${asset.name} ${holderName}`;
+                             const holderName = holder ? (holder.name || holder.email) : undefined;
+                             const searchString = `${asset.code} ${asset.name} ${holderName || ''}`;
+                             const displayLabel = `${asset.code} - ${asset.name}`;
                              
                              return (
                             <CommandItem
