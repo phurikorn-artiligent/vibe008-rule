@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { z } from "zod";
-import { auth } from "@/auth";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 import { getAssets } from "@/actions/assets";
 import { getAssetTypes } from "@/actions/asset-types";
 import { AssetTable } from "@/components/assets/asset-table";
@@ -19,7 +20,7 @@ export default async function MyAssetsPage(props: {
   const searchParams = await props.searchParams;
   const parsedParams = searchParamsSchema.parse(searchParams);
 
-  const session = await auth();
+  const session = await getServerSession(authOptions);
   const userId = session?.user?.id;
   const role = session?.user?.role;
 

@@ -18,7 +18,8 @@ const searchParamsSchema = z.object({
   typeId: z.coerce.number().optional(),
 });
 
-import { auth } from "@/auth";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 
 export default async function AssetsPage(props: {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
@@ -26,12 +27,12 @@ export default async function AssetsPage(props: {
   const searchParams = await props.searchParams;
   const parsedParams = searchParamsSchema.parse(searchParams);
 
-  const session = await auth();
+  const session = await getServerSession(authOptions);
   const role = session?.user?.role;
   const userId = session?.user?.id;
 
   const { data: assets, metadata } = await getAssets(parsedParams);
-  const { data: assetTypes } = await getAssetTypes();
+  const { data: assetTypes } = await getAssetTypes(); // Fetch for the strict filter
 
   return (
     <div className="space-y-6">

@@ -7,8 +7,8 @@ import { AssetStatus } from "@prisma/client";
 
 export async function selfCheckOut(assetId: number) {
   try {
-    const session = await requireUser();
-    const userId = session.user.id;
+    const user = await requireUser();
+    const userId = user.id;
 
     if (!userId) {
       return { success: false, error: "User ID not found in session" };
@@ -58,8 +58,8 @@ export async function selfCheckOut(assetId: number) {
 
 export async function selfCheckIn(assetId: number) {
   try {
-    const session = await requireUser();
-    const userId = session.user.id;
+    const user = await requireUser();
+    const userId = user.id;
 
     if (!userId) {
       return { success: false, error: "User ID not found in session" };
