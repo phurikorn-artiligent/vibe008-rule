@@ -37,7 +37,7 @@ export default function LoginPage() {
         // Redirection handled by middleware or manually
         // We let middleware handle the final destination, or force dashboard here
         router.refresh();
-        router.push('/dashboard'); 
+        router.push('/'); 
       }
     } catch (e) {
       setError('Something went wrong.');

@@ -13,20 +13,25 @@ export default withAuth(
       if (token.role === 'EMPLOYEE') {
         return NextResponse.redirect(new URL('/dashboard/assets', req.url))
       }
-      return NextResponse.redirect(new URL('/dashboard', req.url))
+      return NextResponse.redirect(new URL('/', req.url))
     }
 
     // Role-based protection for Employee accessing (root) Dashboard
     if (isDashboard && token?.role === 'EMPLOYEE') {
       // Allow access to /dashboard/assets and /dashboard/my-assets
-      if (req.nextUrl.pathname === '/dashboard') {
+      if (req.nextUrl.pathname === '/') {
         return NextResponse.redirect(new URL('/dashboard/assets', req.url))
       }
     }
   },
   {
     callbacks: {
-      authorized: ({ token }) => !!token,
+      authorized: ({ req, token }) => {
+        if (req.nextUrl.pathname.startsWith('/login')) {
+          return true;
+        }
+        return !!token;
+      },
     },
   }
 )
