@@ -1,5 +1,7 @@
 "use client";
 
+import * as React from "react";
+
 import { Asset, AssetType } from "@prisma/client";
 import { format } from "date-fns";
 import { Edit, Eye, Trash2, ArrowUpRight, ArrowDownLeft } from "lucide-react";
@@ -28,6 +30,8 @@ import {
 
 import { selfCheckOut, selfCheckIn } from "@/actions/self-service";
 
+import { deleteAsset } from "@/actions/assets";
+
 interface AssetTableProps {
   data: (Asset & { 
       type: AssetType;
@@ -45,11 +49,25 @@ interface AssetTableProps {
 
 export function AssetTable({ data, metadata, role, userId }: AssetTableProps) {
   const router = useRouter();
+  const [isPending, startTransition] = React.useTransition();
 
   const handlePageChange = (page: number) => {
     const params = new URLSearchParams(window.location.search);
     params.set("page", page.toString());
     router.push(`?${params.toString()}`);
+  };
+
+  const handleDelete = async (assetId: number) => {
+    if (!window.confirm("Are you sure you want to delete this asset?")) return;
+    
+    startTransition(async () => {
+        const result = await deleteAsset(assetId);
+        if (result.success) {
+            toast.success("Asset deleted successfully");
+        } else {
+            toast.error(result.error || "Failed to delete asset");
+        }
+    });
   };
 
   const handleCheckOut = async (assetId: number) => {
@@ -174,6 +192,8 @@ export function AssetTable({ data, metadata, role, userId }: AssetTableProps) {
                             size="icon"
                             className="text-red-500 hover:text-red-600"
                             title="Delete"
+                            onClick={() => handleDelete(asset.id)}
+                            disabled={isPending}
                           >
                             <Trash2 className="h-4 w-4" />
                           </Button>

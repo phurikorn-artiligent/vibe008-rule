@@ -291,3 +291,60 @@ export async function getAssetById(id: number) {
     return { success: false, error: "Failed to fetch asset" };
   }
 }
+
+export async function updateAsset(id: number, data: Partial<AssetValues>) {
+  try {
+    // Verify Admin Access
+    await requireAdmin();
+
+    const asset = await prisma.asset.findUnique({
+      where: { id },
+    });
+
+    if (!asset) {
+      return { success: false, error: "Asset not found" };
+    }
+
+    // If code is being updated, check uniqueness
+    if (data.code && data.code !== asset.code) {
+      const existing = await prisma.asset.findUnique({
+        where: { code: data.code },
+      });
+      if (existing) {
+        return { success: false, error: "Asset code must be unique" };
+      }
+    }
+
+    const updatedAsset = await prisma.asset.update({
+      where: { id },
+      data: {
+        ...data,
+        purchaseDate: data.purchaseDate ? new Date(data.purchaseDate) : undefined,
+      },
+    });
+
+    revalidatePath("/assets");
+    revalidatePath(`/assets/${id}`);
+    return { success: true, data: updatedAsset };
+  } catch (error) {
+    console.error("Failed to update asset:", error);
+    return { success: false, error: "Failed to update asset" };
+  }
+}
+
+export async function deleteAsset(id: number) {
+  try {
+    // Verify Admin Access
+    await requireAdmin();
+
+    await prisma.asset.delete({
+      where: { id },
+    });
+
+    revalidatePath("/assets");
+    return { success: true };
+  } catch (error) {
+    console.error("Failed to delete asset:", error);
+    return { success: false, error: "Failed to delete asset" };
+  }
+}
