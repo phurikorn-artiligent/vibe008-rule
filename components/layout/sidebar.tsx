@@ -12,25 +12,25 @@ const routes = [
     label: "Dashboard",
     icon: LayoutDashboard,
     href: "/",
-    color: "text-sky-500",
+    color: "text-blue-600 dark:text-blue-400",
   },
   {
     label: "Assets",
     icon: Package,
     href: "/assets",
-    color: "text-violet-500",
+    color: "text-slate-600 dark:text-slate-400",
   },
   {
     label: "My Assets",
-    icon: Package, // Or another icon like User or Briefcase
+    icon: Package,
     href: "/my-assets",
-    color: "text-emerald-500", // Distinct color
+    color: "text-emerald-600 dark:text-emerald-400", 
   },
   {
     label: "Settings",
     icon: Settings,
     href: "/settings/asset-types",
-    color: "text-pink-700",
+    color: "text-slate-500 dark:text-slate-400",
   },
 ];
 
@@ -39,13 +39,13 @@ const operationsRoutes = [
     label: "Check Out",
     icon: ArrowUpRight,
     href: "/operations/check-out",
-    color: "text-orange-500",
+    color: "text-orange-500 dark:text-orange-400",
   },
   {
     label: "Check In",
     icon: ArrowDownLeft,
     href: "/operations/check-in",
-    color: "text-green-500",
+    color: "text-emerald-500 dark:text-emerald-400",
   },
 ];
 
@@ -68,7 +68,7 @@ export function Sidebar({ className, role, userName, userEmail }: { className?: 
   const showOperations = role === 'ADMIN';
 
   return (
-    <div className={cn("space-y-4 py-4 flex flex-col h-full bg-slate-100/50 dark:bg-[#111827]/50 border-r border-slate-200 dark:border-slate-800 backdrop-blur-xl", className)}>
+    <div className={cn("space-y-4 py-4 flex flex-col h-full bg-sidebar text-sidebar-foreground border-r border-sidebar-border", className)}>
       <div className="px-3 py-2 flex-1">
         <Link href="/" className="flex items-center pl-3 mb-14">
           <div className="relative w-8 h-8 mr-4">

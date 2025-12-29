@@ -138,7 +138,7 @@ export default async function AssetDetailPage(props: {
           <CardContent>
             {asset.transactions && asset.transactions.length > 0 ? (
               <div className="space-y-4">
-                {asset.transactions.map((tx) => (
+                {asset.transactions.map((tx: any) => (
                   <div key={tx.id} className="text-sm">
                     <div className="flex justify-between items-start mb-1">
                       <span className="font-medium">{tx.action.replace("_", " ")}</span>

@@ -223,7 +223,7 @@ export async function getAssets({
       );
 
       totalCount = myAssets.length;
-      dbData = myAssets.slice((page - 1) * limit, page * limit);
+      dbData = JSON.parse(JSON.stringify(myAssets.slice((page - 1) * limit, page * limit)));
     } else {
       // Normal path
       const [d, t] = await prisma.$transaction([
@@ -239,7 +239,7 @@ export async function getAssets({
         }),
         prisma.asset.count({ where }),
       ]);
-      dbData = d;
+      dbData = JSON.parse(JSON.stringify(d));
       totalCount = t;
     }
 
@@ -285,7 +285,7 @@ export async function getAssetById(id: number) {
       return { success: false, error: "Asset not found" };
     }
 
-    return { success: true, data: asset };
+    return { success: true, data: JSON.parse(JSON.stringify(asset)) };
   } catch (error) {
     console.error("Failed to fetch asset:", error);
     return { success: false, error: "Failed to fetch asset" };
