@@ -8,33 +8,33 @@ const enhancedConfig = {
     ...authConfig.callbacks,
     async authorized({ auth, request: { nextUrl } }: { auth: any, request: { nextUrl: URL } }) {
       const isLoggedIn = !!auth?.user;
-      const isOnDashboard = nextUrl.pathname.startsWith('/dashboard');
 
-      if (isOnDashboard) {
-        if (isLoggedIn) {
-          // Role-based redirect logic
-          const userRole = auth.user.role as string; // 'ADMIN' or 'EMPLOYEE'
+      // Define public routes that don't require authentication
+      const publicRoutes = ['/login', '/forgot-password', '/reset-password'];
+      const isPublicRoute = publicRoutes.some(route => nextUrl.pathname.startsWith(route));
 
-          // Admin -> Dashboard (Overview)
-          // Employee -> Asset List (/dashboard/assets)
+      // If not logged in and trying to access protected route
+      if (!isLoggedIn && !isPublicRoute) {
+        // Redirect to login
+        return Response.redirect(new URL('/login', nextUrl));
+      }
 
-          // Prevent redirect loop: if Employee is already at /dashboard/assets, don't redirect
-          // If Employee accesses /dashboard (root), redirect to /dashboard/assets
-          if (userRole === 'EMPLOYEE' && nextUrl.pathname === '/dashboard') {
-            return Response.redirect(new URL('/dashboard/assets', nextUrl));
-          }
+      // If logged in and on public route (login page), redirect based on role
+      if (isLoggedIn && nextUrl.pathname === '/login') {
+        const userRole = auth.user.role as string;
+        const target = userRole === 'EMPLOYEE' ? '/dashboard/assets' : '/dashboard';
+        return Response.redirect(new URL(target, nextUrl));
+      }
 
-          return true;
-        }
-        return false; // Redirect unauthenticated users to login page
-      } else if (isLoggedIn) {
-        // If logged in and at /login, redirect based on role
-        if (nextUrl.pathname === '/login') {
-          const userRole = auth.user.role as string;
-          const target = userRole === 'EMPLOYEE' ? '/dashboard/assets' : '/dashboard';
-          return Response.redirect(new URL(target, nextUrl));
+      // Role-based redirect for dashboard root
+      if (isLoggedIn && nextUrl.pathname === '/dashboard') {
+        const userRole = auth.user.role as string;
+        if (userRole === 'EMPLOYEE') {
+          return Response.redirect(new URL('/dashboard/assets', nextUrl));
         }
       }
+
+      // Allow access
       return true;
     }
   }
