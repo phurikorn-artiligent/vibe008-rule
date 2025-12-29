@@ -4,7 +4,7 @@
 ### 1. ส่วนประกอบทางเทคนิคที่เพิ่มเข้ามา (Technical Additions)
 
 #### 1.1 Authentication Library
--   **Library:** `NextAuth.js` (v5 Beta / Auth.js)
+-   **Library:** `NextAuth.js` (v4 Beta / Auth.js)
 -   **Provider:** `Credentials Provider` สำหรับการ Login ด้วย Email/Password
 -   **Session Strategy:** JWT (Stateless) เพื่อความง่ายในการ Scale
 -   **User Model:** ใช้ Adapter ของ Prisma เชื่อมต่อกับ DB

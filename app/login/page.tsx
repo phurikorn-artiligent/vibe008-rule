@@ -1,7 +1,8 @@
 'use client';
 
-import { authenticate } from '@/app/lib/actions';
-import { useActionState } from 'react';
+import { useState } from 'react';
+import { signIn } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -9,10 +10,40 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import Link from 'next/link';
 
 export default function LoginPage() {
-  const [errorMessage, formAction, isPending] = useActionState(
-    authenticate,
-    undefined
-  );
+  const router = useRouter();
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setLoading(true);
+    setError(null);
+
+    const formData = new FormData(event.currentTarget);
+    const email = formData.get('email') as string;
+    const password = formData.get('password') as string;
+
+    try {
+      const result = await signIn('credentials', {
+        email,
+        password,
+        redirect: false,
+      });
+
+      if (result?.error) {
+        setError('Invalid credentials.');
+        setLoading(false);
+      } else {
+        // Redirection handled by middleware or manually
+        // We let middleware handle the final destination, or force dashboard here
+        router.refresh();
+        router.push('/dashboard'); 
+      }
+    } catch (e) {
+      setError('Something went wrong.');
+      setLoading(false);
+    }
+  }
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900">
@@ -24,7 +55,7 @@ export default function LoginPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form action={formAction} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
               <Input
@@ -45,16 +76,16 @@ export default function LoginPage() {
                 minLength={6}
               />
             </div>
-            {errorMessage && (
+            {error && (
               <div
                 className="text-sm text-red-500 font-medium"
                 aria-live="polite"
               >
-                {errorMessage}
+                {error}
               </div>
             )}
-            <Button type="submit" className="w-full" disabled={isPending}>
-              {isPending ? 'Logging in...' : 'Login'}
+            <Button type="submit" className="w-full" disabled={loading}>
+              {loading ? 'Logging in...' : 'Login'}
             </Button>
           </form>
         </CardContent>

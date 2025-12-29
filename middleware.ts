@@ -1,9 +1,36 @@
-import NextAuth from 'next-auth';
-import { authConfig } from './auth.config';
+import { withAuth } from "next-auth/middleware"
+import { NextResponse } from "next/server"
 
-export default NextAuth(authConfig).auth;
+export default withAuth(
+  function middleware(req) {
+    const token = req.nextauth.token
+    const isAuth = !!token
+    const isLoginPage = req.nextUrl.pathname.startsWith('/login')
+    const isDashboard = req.nextUrl.pathname.startsWith('/dashboard')
+
+    // If logged in and on login page, redirect based on role
+    if (isAuth && isLoginPage) {
+      if (token.role === 'EMPLOYEE') {
+        return NextResponse.redirect(new URL('/dashboard/assets', req.url))
+      }
+      return NextResponse.redirect(new URL('/dashboard', req.url))
+    }
+
+    // Role-based protection for Employee accessing (root) Dashboard
+    if (isDashboard && token?.role === 'EMPLOYEE') {
+      // Allow access to /dashboard/assets and /dashboard/my-assets
+      if (req.nextUrl.pathname === '/dashboard') {
+        return NextResponse.redirect(new URL('/dashboard/assets', req.url))
+      }
+    }
+  },
+  {
+    callbacks: {
+      authorized: ({ token }) => !!token,
+    },
+  }
+)
 
 export const config = {
-  // https://nextjs.org/docs/app/building-your-application/routing/middleware#matcher
-  matcher: ['/((?!api|_next/static|_next/image|.*\\.png$).*)'],
-};
+  matcher: ["/dashboard/:path*", "/login"],
+}

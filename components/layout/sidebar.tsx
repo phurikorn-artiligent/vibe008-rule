@@ -1,3 +1,4 @@
+```javascript
 "use client";
 
 import Link from "next/link";
@@ -5,8 +6,8 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { LayoutDashboard, Package, Settings, ArrowUpRight, ArrowDownLeft, LogOut } from "lucide-react";
 import GradientText from "@/components/ui/gradient-text";
-import { logout } from "@/actions/auth";
 import { Button } from "@/components/ui/button";
+import { signOut } from 'next-auth/react';
 
 const routes = [
   {
@@ -65,10 +66,6 @@ export function Sidebar({ className, role, userName, userEmail }: { className?: 
   });
 
   const showOperations = role === 'ADMIN';
-
-  const handleLogout = async () => {
-    await logout();
-  };
 
   return (
     <div className={cn("space-y-4 py-4 flex flex-col h-full bg-slate-100/50 dark:bg-[#111827]/50 border-r border-slate-200 dark:border-slate-800 backdrop-blur-xl", className)}>
