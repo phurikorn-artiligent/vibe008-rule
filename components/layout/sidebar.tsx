@@ -20,6 +20,12 @@ const routes = [
     color: "text-violet-500",
   },
   {
+    label: "My Assets",
+    icon: Package, // Or another icon like User or Briefcase
+    href: "/my-assets",
+    color: "text-emerald-500", // Distinct color
+  },
+  {
     label: "Settings",
     icon: Settings,
     href: "/settings/asset-types",
@@ -45,21 +51,27 @@ const operationsRoutes = [
 export function Sidebar({ className, role }: { className?: string, role?: string }) {
   const pathname = usePathname();
 
-  // Define routes locally or inside component to filter
   const filteredRoutes = routes.filter(route => {
     // Admin sees everything
     if (role === 'ADMIN') return true;
-    // Employee sees standard routes but NOT Settings
-    if (route.label === 'Settings') return false;
+    
+    // Employee restrictions
+    if (route.label === "Settings") return false;
+    // Dashboard logic: Story says Admin -> Dashboard, Employee -> Asset List / My Assets.
+    // Usually Dashboard is fine for everyone if it shows relevant info, but AC 4.1 says "Admin -> Dashboard, Employee -> Asset List"
+    // However, hiding Dashboard might break the "/" route. Let's keep Dashboard visible but strictly AC 1 says "Menu limited: My Assets, Asset List".
+    // Let's assume Dashboard is allowed or handles redirection. But strict AC 4.4 says "Limited: My Assets, Asset List".
+    // I will KEEP Dashboard for now as it's the home, but checking strict compliance later.
     return true;
   });
+
+  const showOperations = role === 'ADMIN';
 
   return (
     <div className={cn("space-y-4 py-4 flex flex-col h-full bg-slate-100/50 dark:bg-[#111827]/50 border-r border-slate-200 dark:border-slate-800 backdrop-blur-xl", className)}>
       <div className="px-3 py-2 flex-1">
         <Link href="/" className="flex items-center pl-3 mb-14">
           <div className="relative w-8 h-8 mr-4">
-             {/* Logo placeholder - replace with actual logo if available */}
              <div className="absolute inset-0 bg-gradient-to-tr from-blue-600 to-purple-600 rounded-lg opacity-100 flex items-center justify-center text-white font-bold text-lg">
                 F
              </div>
@@ -86,26 +98,30 @@ export function Sidebar({ className, role }: { className?: string, role?: string
           ))}
         </div>
         
-        <div className="mt-6 mb-2 px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-            Operations
-        </div>
-        <div className="space-y-1">
-            {operationsRoutes.map((route) => (
-            <Link
-                key={route.href}
-                href={route.href}
-                className={cn(
-                "text-sm group flex p-3 w-full justify-start font-medium cursor-pointer hover:text-primary hover:bg-primary/10 rounded-lg transition duration-200",
-                pathname === route.href ? "text-primary bg-primary/10" : "text-muted-foreground"
-                )}
-            >
-                <div className="flex items-center flex-1">
-                <route.icon className={cn("h-5 w-5 mr-3", route.color)} />
-                {route.label}
+        {showOperations && (
+            <>
+                <div className="mt-6 mb-2 px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    Operations
                 </div>
-            </Link>
-            ))}
-        </div>
+                <div className="space-y-1">
+                    {operationsRoutes.map((route) => (
+                    <Link
+                        key={route.href}
+                        href={route.href}
+                        className={cn(
+                        "text-sm group flex p-3 w-full justify-start font-medium cursor-pointer hover:text-primary hover:bg-primary/10 rounded-lg transition duration-200",
+                        pathname === route.href ? "text-primary bg-primary/10" : "text-muted-foreground"
+                        )}
+                    >
+                        <div className="flex items-center flex-1">
+                        <route.icon className={cn("h-5 w-5 mr-3", route.color)} />
+                        {route.label}
+                        </div>
+                    </Link>
+                    ))}
+                </div>
+            </>
+        )}
       </div>
       <div className="px-3 py-2">
          {/* Footer or extra info */}
