@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, Package, Settings, ArrowUpRight, ArrowDownLeft } from "lucide-react";
+import { LayoutDashboard, Package, Settings, ArrowUpRight, ArrowDownLeft, LogOut } from "lucide-react";
 import GradientText from "@/components/ui/gradient-text";
+import { logout } from "@/actions/auth";
+import { Button } from "@/components/ui/button";
 
 const routes = [
   {
@@ -48,7 +50,7 @@ const operationsRoutes = [
   },
 ];
 
-export function Sidebar({ className, role }: { className?: string, role?: string }) {
+export function Sidebar({ className, role, userName, userEmail }: { className?: string, role?: string, userName?: string, userEmail?: string }) {
   const pathname = usePathname();
 
   const filteredRoutes = routes.filter(route => {
@@ -63,6 +65,10 @@ export function Sidebar({ className, role }: { className?: string, role?: string
   });
 
   const showOperations = role === 'ADMIN';
+
+  const handleLogout = async () => {
+    await logout();
+  };
 
   return (
     <div className={cn("space-y-4 py-4 flex flex-col h-full bg-slate-100/50 dark:bg-[#111827]/50 border-r border-slate-200 dark:border-slate-800 backdrop-blur-xl", className)}>
@@ -120,11 +126,29 @@ export function Sidebar({ className, role }: { className?: string, role?: string
             </>
         )}
       </div>
-      <div className="px-3 py-2">
-         {/* Footer or extra info */}
+      <div className="px-3 py-2 space-y-2">
+         {/* User Info */}
+         {(userName || userEmail) && (
+           <div className="p-3 bg-slate-200/50 dark:bg-slate-800/50 rounded-lg">
+             <div className="text-xs font-medium text-muted-foreground mb-1">Signed in as</div>
+             <div className="text-sm font-semibold truncate">{userName || userEmail}</div>
+             {role && <div className="text-xs text-muted-foreground mt-1">{role}</div>}
+           </div>
+         )}
+         
+         {/* Logout Button */}
+         <Button 
+           variant="outline" 
+           className="w-full justify-start" 
+           onClick={handleLogout}
+         >
+           <LogOut className="h-4 w-4 mr-2" />
+           Logout
+         </Button>
+         
+         {/* Version Info */}
          <div className="p-3 bg-slate-200/50 dark:bg-slate-800/50 rounded-lg text-xs text-center text-muted-foreground">
             v0.1.0 • Pro Max
-            {role && <div className="mt-1 font-bold text-xs">{role}</div>}
          </div>
       </div>
     </div>

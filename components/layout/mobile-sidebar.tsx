@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 
-export function MobileSidebar({ role }: { role?: string }) {
+export function MobileSidebar({ role, userName, userEmail }: { role?: string, userName?: string, userEmail?: string }) {
   const [isMounted, setIsMounted] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
@@ -35,7 +35,7 @@ export function MobileSidebar({ role }: { role?: string }) {
         <SheetContent side="left" className="p-0 bg-transparent border-none w-72">
              <SheetTitle className="sr-only">Mobile Navigation</SheetTitle>
              <SheetDescription className="sr-only">Navigation menu for mobile devices</SheetDescription>
-            <Sidebar className="h-full border-r-0" role={role} />
+            <Sidebar className="h-full border-r-0" role={role} userName={userName} userEmail={userEmail} />
         </SheetContent>
         </Sheet>
         <div className="ml-4 font-semibold text-lg">Asset Manager</div>

@@ -6,6 +6,7 @@ import prisma from "@/lib/prisma";
 import { ForgotPasswordSchema, ResetPasswordSchema } from "@/app/lib/auth-definitions";
 import { generatePasswordResetToken } from "@/lib/tokens";
 import { sendPasswordResetEmail } from "@/lib/mail";
+import { signOut } from "@/auth";
 
 export const sendResetLink = async (values: z.infer<typeof ForgotPasswordSchema>) => {
   const validatedFields = ForgotPasswordSchema.safeParse(values);
@@ -80,4 +81,8 @@ export const resetPassword = async (
   });
 
   return { success: "Password updated!" };
+};
+
+export const logout = async () => {
+  await signOut({ redirectTo: "/login" });
 };
