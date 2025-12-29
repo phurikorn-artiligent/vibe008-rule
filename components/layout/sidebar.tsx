@@ -53,12 +53,14 @@ export function Sidebar({ className, role, userName, userEmail }: { className?: 
   const pathname = usePathname();
 
   const filteredRoutes = routes.filter(route => {
-    // Admin sees everything
-    if (role === 'ADMIN') return true;
+    // Admin sees everything EXCEPT My Assets (Story 4.3 Refinement)
+    if (role === 'ADMIN') {
+        return route.label !== "My Assets";
+    }
     
-    // Employee restrictions (Story 4.4 AC-1: Menu limited to My Assets, Asset List)
+    // Employee restrictions
     if (route.label === "Settings") return false;
-    if (route.label === "Dashboard") return false; // Hide Dashboard from Employee
+    if (route.label === "Dashboard") return false; 
     
     return true;
   });

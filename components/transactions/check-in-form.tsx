@@ -47,7 +47,14 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>;
 
 interface CheckInFormProps {
-  assets: Asset[];
+  assets: (Asset & { 
+      transactions?: { 
+          user: { 
+              name: string | null; 
+              email: string | null 
+          } | null 
+      }[] 
+  })[];
 }
 
 export function CheckInForm({ assets }: CheckInFormProps) {
@@ -104,7 +111,12 @@ export function CheckInForm({ assets }: CheckInFormProps) {
                         )}
                       >
                         {field.value
-                          ? assets.find((asset) => asset.id === field.value)?.code + " - " + assets.find((asset) => asset.id === field.value)?.name
+                          ? (() => {
+                              const asset = assets.find((a) => a.id === field.value);
+                              return asset 
+                                ? `${asset.code} - ${asset.name}${asset.transactions?.[0]?.user ? ` (Held by: ${asset.transactions[0].user.name || asset.transactions[0].user.email})` : ''}`
+                                : "Select asset";
+                            })()
                           : "Select asset"}
                         <ChevronsUpDown className="ml-2 h-4 w-4 opacity-50" />
                       </Button>
@@ -116,9 +128,14 @@ export function CheckInForm({ assets }: CheckInFormProps) {
                       <CommandList>
                         <CommandEmpty>No asset found.</CommandEmpty>
                         <CommandGroup>
-                          {assets.map((asset) => (
+                          {assets.map((asset) => {
+                             const holder = asset.transactions?.[0]?.user;
+                             const holderName = holder ? (holder.name || holder.email) : '';
+                             const searchString = `${asset.code} ${asset.name} ${holderName}`;
+                             
+                             return (
                             <CommandItem
-                              value={asset.name}
+                              value={searchString}
                               key={asset.id}
                               onSelect={() => {
                                 form.setValue("assetId", asset.id);
@@ -133,9 +150,12 @@ export function CheckInForm({ assets }: CheckInFormProps) {
                                     : "opacity-0"
                                 )}
                               />
-                              <span className="font-bold mr-2">{asset.code}</span> {asset.name}
+                              <div className="flex flex-col">
+                                <span><span className="font-bold">{asset.code}</span> - {asset.name}</span>
+                                {holderName && <span className="text-xs text-muted-foreground">Held by: {holderName}</span>}
+                              </div>
                             </CommandItem>
-                          ))}
+                          )})}
                         </CommandGroup>
                       </CommandList>
                     </Command>

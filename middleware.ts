@@ -20,6 +20,11 @@ export default withAuth(
     if (isAuth && isRoot && token.role === 'EMPLOYEE') {
       return NextResponse.redirect(new URL('/my-assets', req.url))
     }
+
+    // Redirect Admin from My Assets (Admin management only)
+    if (isAuth && req.nextUrl.pathname.startsWith('/my-assets') && token.role === 'ADMIN') {
+      return NextResponse.redirect(new URL('/assets', req.url))
+    }
   },
   {
     callbacks: {
