@@ -76,8 +76,8 @@ function ResetPasswordForm() {
   };
 
   return (
-    <div className="flex h-screen w-full items-center justify-center bg-muted/40">
-      <Card className="w-[400px] shadow-lg">
+    <div className="flex h-screen w-full items-center justify-center bg-muted/40 px-4">
+      <Card className="w-full max-w-[400px] shadow-lg">
         <CardHeader>
           <CardTitle className="text-2xl font-bold text-center">Reset Password</CardTitle>
           <CardDescription className="text-center">
